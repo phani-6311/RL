@@ -1,136 +1,121 @@
-# RL-Sandbox: Reinforcement Learning Experiments & Custom Environments
+# Reinforcement Learning: Algorithms and Custom Robot Environments
 
-A comprehensive repository for Reinforcement Learning (RL) experiments, featuring classical tabular methods, deep reinforcement learning architectures, custom Gymnasium environments for robotics, and integration with Stable-Baselines3 and Hugging Face.
-
----
-
-## 🚀 Suggested Repository Names
-
-If you are pushing this to GitHub, here are some recommended repository names based on the contents:
-
-1. **`rl-sandbox`** or **`reinforcement-learning-sandbox`** (Professional, simple, and clean)
-2. **`gymnasium-rl-zoo`** (Highlights the diversity of environments and algorithms)
-3. **`amr-rl-experiments`** (Emphasizes the custom Autonomous Mobile Robot environments)
-4. **`deep-rl-playground`** (Perfect for a collection of diverse deep RL tasks)
+Reinforcement learning experiments in Python, built while preparing for my M.Tech thesis on RL-based quadruped locomotion at IIT Jodhpur. The repository covers tabular methods, deep Q-learning, policy gradients, and custom Gymnasium environments for a mobile robot trained with Stable-Baselines3.
 
 ---
 
-## 📂 Project Directory Structure
+## Repository Structure
 
 ```text
-├── Cart_Pole/               # Policy Gradient (REINFORCE) on CartPole-v1
-├── Cliff_Walking/           # Tabular Q-Learning and SARSA comparison
-├── Custom_Env/
-│   └── AMR/                 # Custom Autonomous Mobile Robot (continuous action space)
-│       ├── v0/              # Version 0 AMR setup
-│       └── v1/              # Version 1 AMR setup with pygame rendering & SB3 PPO
-├── DQN_Learning/            # Placeholder/Empty directory for DQN modules
-├── Frozen_Lake/             # Deep Q-Learning (DQL) and CNN-based DQL on FrozenLake
-├── Hugging_face/            # Jupyter notebooks for Hugging Face Deep RL Course
-├── Literature_Survey/       # Academic literature on robotic locomotion & Sim-to-Real
-├── Q_Learning/              # Tabular Q-learning (Taxi, Frozen Lake, Cart Pole, Mountain Car)
-├── Space_Invaders/          # Atari Space Invaders DQN with CNN (PyTorch)
-├── main.py                  # Project entrypoint
-├── pyproject.toml           # Modern PEP 518/621 project configuration
-└── uv.lock                  # UV package manager lockfile
+├── Custom_Env/AMR/
+│   ├── v0/              # Discrete grid-world mobile robot, trained with A2C (Stable-Baselines3)
+│   └── v1/              # Continuous velocity-control mobile robot, trained with PPO (Stable-Baselines3)
+├── Q_Learning/          # Tabular Q-learning: Taxi, Frozen Lake, Cart Pole, Mountain Car
+├── Cliff_Walking/       # Tabular Q-learning vs SARSA comparison
+├── Cart_Pole/           # REINFORCE (PyTorch); Q-learning and SARSA with a neural Q-function (Keras)
+├── Frozen_Lake/         # Deep Q-learning: MLP-based and CNN-based DQN (PyTorch)
+├── Space_Invaders/      # Atari Space Invaders Dueling DQN with a CNN on image frames (PyTorch)
+├── Hugging_face/        # Notebook from the Hugging Face Deep RL Course
+├── main.py
+├── pyproject.toml
+└── uv.lock
 ```
 
 ---
 
-## 🛠️ Implemented Algorithms & Environments
+## Contents
 
-### 🤖 1. Custom Robotics Environments (`Custom_Env/AMR`)
-- **Environment**: Autonomous Mobile Robot (AMR) designed with continuous action and observation spaces using Gymnasium.
-- **Training**: Integrates **Stable-Baselines3** to train a Proximal Policy Optimization (PPO) agent.
-- **Visualization**: Pygame-based continuous target-seeking simulation.
+### 1. Custom Mobile Robot Environments (`Custom_Env/AMR`)
 
-### 🎮 2. Deep Reinforcement Learning (DQL & CNNs)
-- **Atari Space Invaders**: PyTorch-based Deep Q-Network (DQL) utilizing Convolutional Neural Networks (CNN) to learn directly from visual frame buffers.
-- **Frozen Lake (DQL)**: Comparison between a Standard MLP-based DQN and a CNN-based DQN mapping the grid layout.
+Two Gymnasium environments for a simplified autonomous mobile robot (AMR) that must reach a goal position.
 
-### 📊 3. Tabular RL & Classical Methods (`Q_Learning` & `Cliff_Walking`)
-- **Q-Learning**: Implemented on Gymnasium classic tasks:
-  - `Taxi-v3`
-  - `FrozenLake-v1`
-  - `CartPole-v1`
-  - `MountainCar-v0`
-- **SARSA vs. Q-Learning**: Evaluated on the `CliffWalking-v0` grid-world environment, comparison plots, and model evaluations.
+| Version | Observation | Action | Reward | Algorithm |
+|---|---|---|---|---|
+| **v0** | Robot and target cell on a 1-D grid (discrete) | Move left / right (discrete) | +1 on reaching the target | A2C |
+| **v1** | Robot position in [-1, 1] (continuous) | Velocity in [-0.5, 0.5] (continuous) | −distance to goal each step, +10 on reaching it | PPO |
 
-### 📈 4. Policy Gradient Methods
-- **REINFORCE**: A basic Policy Gradient method implemented on `CartPole-v1`.
+- v1 integrates position with a fixed time step (dt = 0.05), clamps velocity and position, and ends an episode at the goal (within 0.02) or after 100 steps.
+- v1 uses a dense, distance-based shaped reward, unlike the sparse reward in v0.
+- PPO was trained for 1M timesteps, with checkpoints saved during training and learning curves logged to TensorBoard.
+- Rendering is done with Pygame.
+
+### 2. Deep Q-Learning (PyTorch)
+
+- **Space Invaders:** Dueling DQN with a convolutional network learning from preprocessed Atari frames, with 4-frame stacking, an experience replay buffer, epsilon-greedy exploration, and a soft-updated target network.
+- **Frozen Lake:** an MLP-based DQN compared with a CNN-based DQN, both using experience replay and a periodically synced target network.
+
+### 3. Tabular Methods
+
+- **Q-learning** on `Taxi-v3`, `FrozenLake-v1`, `CartPole-v1` (discretised state space), and `MountainCar-v0`.
+- **Q-learning vs SARSA** on `CliffWalking-v1`, comparing the paths learned by off-policy and on-policy methods.
+
+### 4. Policy Gradient
+
+- **REINFORCE** on `CartPole-v1`, implemented in PyTorch.
 
 ---
 
-## ⚙️ Installation & Environment Setup
+## Installation
 
-This project uses the modern, lightning-fast Python package manager **`uv`**.
+This project uses the [`uv`](https://docs.astral.sh/uv/) package manager and runs on Ubuntu with Python 3.13.
 
-### 1. Prerequisites
-Install `uv` if you haven't already:
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-### 2. Install Dependencies
-Run the following command in the project root to create a virtual environment (`.venv`) and sync all dependencies defined in `pyproject.toml`:
 ```bash
 uv sync
 ```
 
-### 3. Install Stable-Baselines3 (Handling Conflicts)
-> [!NOTE]
-> Stable-Baselines3 (v2.8.0) is not listed in `pyproject.toml` dependencies due to its strict PyPI metadata declaring `gymnasium<1.3.0`, which conflicts with the newer `gymnasium>=1.3.0` utilized in this workspace. 
+Stable-Baselines3 2.8.0 declares `gymnasium<1.3.0`, which conflicts with the `gymnasium>=1.3.0` used here, so install it separately:
 
-Install Stable-Baselines3 manually into the active environment without triggering dependency conflicts:
 ```bash
 uv pip install stable-baselines3==2.8.0 --no-deps
 ```
 
----
-
-## 🏃 How to Run Scripts
-
-Since entry points are registered in `pyproject.toml`, you can invoke execution wrappers directly using `uv run`:
-
-### 🤖 Custom AMR (Autonomous Mobile Robot)
-* **Train PPO Agent (AMR v1)**:
-  ```bash
-  uv run train-amr-v1 --mode train
-  ```
-* **Test Trained AMR Agent**:
-  ```bash
-  uv run train-amr-v1 --mode test --model ppo_1000000.zip
-  ```
-
-### 🎮 Atari Space Invaders (DQN/CNN)
-* **Run Random Space Invaders Agent**:
-  ```bash
-  uv run space-invaders
-  ```
-* **Run DQN Space Invaders Training**:
-  ```bash
-  uv run space-invaders-dql
-  ```
-
-### 📊 Tabular Q-Learning
-* **Taxi**: `uv run ql-taxi`
-* **Frozen Lake**: `uv run ql-frozen-lake`
-* **Cart Pole Q-Learning**: `uv run ql-cartpole`
-* **Mountain Car Q-Learning**: `uv run ql-mountain-car`
-
-### ❄️ Deep Q-Learning (Frozen Lake)
-* **Standard DQL**: `uv run dql-frozen-lake`
-* **CNN-based DQL**: `uv run dql-frozen-lake-cnn`
+The Keras-based Cart Pole scripts also need TensorFlow, which is not in `pyproject.toml`.
 
 ---
 
-## 📊 Monitoring & Logging with TensorBoard
+## Running
 
-Training runs write logs for TensorBoard monitoring. To launch TensorBoard and visualize agent learning curves:
+Entry points are registered in `pyproject.toml`.
+
+**Custom AMR**
+```bash
+uv run train-amr-v0                                         # v0, A2C
+uv run train-amr-v1 --mode train                            # v1, train PPO
+uv run train-amr-v1 --mode test --model ppo_1000000.zip     # v1, test a trained model
+```
+
+**Deep Q-learning**
+```bash
+uv run space-invaders-dql
+uv run dql-frozen-lake
+uv run dql-frozen-lake-cnn
+```
+
+**Tabular Q-learning**
+```bash
+uv run ql-taxi
+uv run ql-frozen-lake
+uv run ql-cartpole
+uv run ql-mountain-car
+```
+
+**Policy gradient**
+```bash
+uv run cartpole-pg
+```
+
+**Cliff Walking** (run directly)
+```bash
+uv run python -m Cliff_Walking.q_learning
+uv run python -m Cliff_Walking.sarsa
+```
+
+---
+
+## Monitoring
 
 ```bash
 uv run tensorboard --logdir=Custom_Env/AMR/v1/logs
 ```
-Then navigate to `http://localhost:6006` in your browser.
 
----
+Then open `http://localhost:6006`.
